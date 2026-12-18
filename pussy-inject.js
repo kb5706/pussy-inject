@@ -1,6 +1,6 @@
 const main = (config) => {
   // ================================================================
-  // FlClash / Mihomo Perfect-Rules v1.3 (Custom Proxy & Direct Rules)
+  // FlClash / Mihomo Perfect-Rules v1.4 (Custom Proxy & Direct Rules)
   // ================================================================
 
   // 1. 基础配置
@@ -133,6 +133,7 @@ const main = (config) => {
     "一键代理": "Proxy.png",
     "自动选择": "Proxy.png",
     "国内直连": "China.png",
+    "MediaFire": "Proxy.png",
     "AI": "AI.png",
     "YouTube": "YouTube.png",
     "Google": "Google.png",
@@ -149,6 +150,7 @@ const main = (config) => {
     "台湾": "Taiwan.png",
     "日本": "Japan.png",
     "新加坡": "Singapore.png",
+    "马来西亚": "Other.png",
     "韩国": "Korea.png",
     "美国": "United_States.png",
     "加拿大": "Other.png",
@@ -184,19 +186,20 @@ const main = (config) => {
     "NetworkTest": createRuleProvider("network-test.yaml"),
   };
 
-  // 10. 地区识别
+  // 10. 地区识别（新增马来西亚）
   const regionPatterns = {
     "香港": [/香港/i, /\bHK\b/i, /\bHKG\b/i, /Hong\s*Kong/i],
     "台湾": [/台湾/i, /台灣/i, /\bTW\b/i, /\bTPE\b/i, /\bKHH\b/i, /\bTSA\b/i, /Taiwan/i, /Taipei/i],
     "日本": [/日本/i, /\bJP\b/i, /\bNRT\b/i, /\bHND\b/i, /\bKIX\b/i, /\bCTS\b/i, /\bFUK\b/i, /Japan/i, /Tokyo/i, /Osaka/i],
     "新加坡": [/新加坡/i, /\bSG\b/i, /\bSIN\b/i, /\bXSP\b/i, /Singapore/i],
+    "马来西亚": [/马来西亚/i, /馬來西亞/i, /\bMY\b/i, /\bMYS\b/i, /\bKUL\b/i, /Malaysia/i, /Kuala\s*Lumpur/i],
     "韩国": [/韩国/i, /韓國/i, /\bKR\b/i, /\bICN\b/i, /\bGMP\b/i, /\bPUS\b/i, /Korea/i, /Seoul/i],
     "美国": [/美国/i, /\bUS\b/i, /\bUSA\b/i, /\bLAX\b/i, /\bSFO\b/i, /\bJFK\b/i, /\bSJC\b/i, /United\s*States/i, /America/i, /Los\s*Angeles/i, /San\s*Jose/i, /New\s*York/i],
     "加拿大": [/加拿大/i, /\bCA\b/i, /Canada/i, /Toronto/i, /Vancouver/i, /Montreal/i],
     "英国": [/英国/i, /\bUK\b/i, /United\s*Kingdom/i, /England/i, /London/i, /Manchester/i],
   };
 
-  const regionOrder = ["香港", "台湾", "日本", "新加坡", "韩国", "美国", "加拿大", "英国", "其他地区"];
+  const regionOrder = ["香港", "台湾", "日本", "新加坡", "马来西亚", "韩国", "美国", "加拿大", "英国", "其他地区"];
   const regionNodes = Object.fromEntries(regionOrder.map((r) => [r, []]));
 
   const detectRegion = (name) => {
@@ -288,6 +291,19 @@ const main = (config) => {
     };
   };
 
+  // MediaFire 专属分组（仅限新加坡 / 台湾 / 马来西亚，均不可用时兜底一键代理）
+  const mediafireRegions = ["新加坡", "台湾", "马来西亚"].filter((r) => availableRegions.includes(r));
+  const mediafireGroup = {
+    "name": "MediaFire",
+    "type": "select",
+    "proxies": [
+      ...mediafireRegions,
+      "一键代理",
+      "国内直连",
+    ],
+    "icon": getGroupIcon("MediaFire"),
+  };
+
   const businessGroups = [
     createBusinessGroup("AI", "no-hk"),
     createBusinessGroup("YouTube"),
@@ -300,6 +316,7 @@ const main = (config) => {
     createBusinessGroup("TikTok", "no-hk"),
     createBusinessGroup("Apple", "direct"),
     createBusinessGroup("Microsoft", "direct"),
+    mediafireGroup,
     createBusinessGroup("网络检测"),
   ];
 
@@ -331,6 +348,9 @@ const main = (config) => {
 
     // === APKCombo ===
     `DOMAIN-SUFFIX,apkcombo.com,${autoTarget}`,
+
+    // === MediaFire（限定新加坡 / 台湾 / 马来西亚节点） ===
+    "DOMAIN-SUFFIX,mediafire.com,MediaFire",
 
     // === DMM（自动锁定日本地区节点） ===
     `DOMAIN-SUFFIX,dmm.co.jp,${jpTarget}`,
